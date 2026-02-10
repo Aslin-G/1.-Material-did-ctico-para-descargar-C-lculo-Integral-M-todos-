@@ -1,0 +1,1881 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>EcoIntegral — Quiz interactivo de Cálculo Integral (Ing. Ambiental)</title>
+  <meta name="description" content="Aplicación web secuencial: registro → 5 contextos (simulación + procedimiento) → 5 preguntas por contexto → certificado descargable."/>
+  <style>
+
+/* Marca de agua de autoría */
+#watermark-author{
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  z-index: 9999;
+  opacity: 0.28;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12px;
+  line-height: 1.1;
+  pointer-events: none;
+  user-select: none;
+}
+@media print{
+  #watermark-author{opacity: 0.22;}
+}
+
+
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --ink:#111827;
+      --muted:#4b5563;
+      --line:#e5e7eb;
+      --soft:#f8fafc;
+      --brand:#0ea5e9;
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:var(--sans);
+      line-height:1.45;
+    }
+    .wrap{max-width:1080px; margin:0 auto; padding:28px 18px 60px;}
+    .screen{display:none; min-height: calc(100vh - 88px);}
+    .screen.active{display:block;}
+    header.top{
+      position:sticky; top:0; z-index:10;
+      background:rgba(255,255,255,.92);
+      backdrop-filter:saturate(180%) blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar{
+      max-width:1080px; margin:0 auto; padding:14px 18px;
+      display:flex; align-items:center; gap:12px; justify-content:space-between;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:12px;
+      background:linear-gradient(135deg, rgba(14,165,233,.22), rgba(34,197,94,.18));
+      border:1px solid rgba(14,165,233,.25);
+      display:grid; place-items:center;
+      box-shadow:0 8px 22px rgba(14,165,233,.12);
+      user-select:none;
+    }
+    .logo span{font-size:20px}
+    .status{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      color:var(--muted); font-size:13px;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background:var(--soft);
+      padding:6px 10px;
+      border-radius:999px;
+      display:inline-flex; gap:8px; align-items:center;
+      white-space:nowrap;
+    }
+    .chip b{color:var(--ink)}
+    .progress{
+      width:220px; height:10px; border-radius:999px; background:#eef2ff; overflow:hidden;
+      border:1px solid #e0e7ff;
+    }
+    .bar{height:100%; width:0%; background:linear-gradient(90deg, #38bdf8, #22c55e); border-radius:999px;}
+    h1{margin:0 0 10px; font-size: clamp(24px, 3.5vw, 40px); letter-spacing:-.6px;}
+    h2{margin:0 0 8px; font-size: clamp(18px, 2.6vw, 28px); letter-spacing:-.3px;}
+    h3{margin:0 0 6px; font-size:18px}
+    p{margin:10px 0; color:var(--muted)}
+    .grid{display:grid; gap:16px}
+    @media (min-width: 960px){
+      .grid.two{grid-template-columns: 1.15fr .85fr;}
+      .grid.quiz{grid-template-columns: 1fr;}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .card.soft{background:var(--soft); box-shadow:none;}
+    .hero{
+      display:grid; gap:16px;
+      padding:22px;
+      border-radius:24px;
+      border:1px solid rgba(14,165,233,.25);
+      background:linear-gradient(180deg, rgba(14,165,233,.08), rgba(34,197,94,.06));
+      box-shadow:0 14px 40px rgba(14,165,233,.12);
+    }
+    .kpi{
+      display:grid; gap:8px;
+      padding:14px;
+      border-radius:16px;
+      border:1px dashed rgba(17,24,39,.18);
+      background:#fff;
+    }
+    .kpi .big{font-size:22px; font-weight:800; color:var(--ink)}
+    .kpi .small{font-size:12px; color:var(--muted)}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .spacer{height:10px}
+    .btn{
+      appearance:none; border:0;
+      background:var(--ink); color:#fff;
+      padding:12px 16px;
+      border-radius:14px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 10px 18px rgba(17,24,39,.18);
+      transition:transform .06s ease, opacity .2s ease;
+    }
+    .btn:hover{opacity:.95}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{
+      background:#ffffff;
+      color:var(--ink);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+    .btn.good{background:linear-gradient(90deg, #16a34a, #22c55e)}
+    .btn.brand{background:linear-gradient(90deg, #0ea5e9, #22c55e)}
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+    input, select, textarea{
+      font:inherit;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      outline:none;
+      width:100%;
+      background:#fff;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color:rgba(14,165,233,.55);
+      box-shadow:0 0 0 4px rgba(14,165,233,.14);
+    }
+    label{font-size:13px; color:var(--muted); display:block; margin:10px 0 6px;}
+    .muted{color:var(--muted)}
+    .mono{font-family:var(--mono)}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(14,165,233,.25);
+      background:rgba(14,165,233,.08);
+      color:#075985; font-weight:700; font-size:13px;
+    }
+    .note{
+      border-left:4px solid var(--brand);
+      padding:10px 12px;
+      background:rgba(14,165,233,.06);
+      border-radius:12px;
+      color:#0f172a;
+    }
+    .rule{
+      height:1px; background:var(--line); margin:14px 0;
+    }
+    canvas.chart{
+      width:100%;
+      height:280px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:#fff;
+      display:block;
+    }
+    .controls{
+      display:grid; gap:10px;
+    }
+    .control{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:10px; align-items:center;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+    }
+    .control input[type="range"]{width:100%}
+    .val{min-width:88px; text-align:right; font-family:var(--mono); font-size:13px; color:var(--ink)}
+    .qa{
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+    }
+    .qtitle{font-weight:800; margin:0 0 8px}
+    .options{display:grid; gap:8px; margin-top:10px}
+    .opt{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px; border:1px solid var(--line); border-radius:14px; cursor:pointer;
+      background:#fff;
+    }
+    .opt input{width:auto; margin-top:2px}
+    .feedback{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:var(--soft);
+      font-size:13px;
+    }
+    .feedback.ok{border-color:rgba(22,163,74,.35); background:rgba(22,163,74,.08); color:#064e3b}
+    .feedback.bad{border-color:rgba(220,38,38,.35); background:rgba(220,38,38,.06); color:#7f1d1d}
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+    }
+    .table th, .table td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+      text-align:left;
+      font-size:13px;
+    }
+    .table th{background:var(--soft); color:var(--muted); font-weight:800}
+    .table tr:last-child td{border-bottom:0}
+    .small{font-size:12px}
+    .footerActions{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+      margin-top:14px;
+    }
+
+    /* Print layout for certificate */
+    @media print{
+      header.top{display:none}
+      .wrap{max-width:none; padding:0}
+      .screen{display:none !important}
+      #screen-certificate{display:block !important}
+      .card{box-shadow:none}
+      .btn, .footerActions{display:none !important}
+      body{background:#fff}
+    }
+  </style>
+
+<style id="typography-unify">
+  /* Unificación tipográfica: mismo tipo y tamaño en toda la aplicación */
+  html, body, * {
+    font-family: "Times New Roman", Times, serif !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+  /* Neutralizar tamaños por defecto de encabezados */
+  h1, h2, h3, h4, h5, h6 {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    margin: 0 0 10px 0 !important;
+  }
+</style>
+
+
+<style id="primary-button-style">
+  button.primary { font-weight: 700 !important; }
+</style>
+
+</head>
+<body>
+<div id="watermark-author">Autoría: Aslin Gonzalo Botello Plata</div>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span>🌿</span></div>
+      <div>
+        <div style="font-weight:900">EcoIntegral</div>
+        <div class="small muted">Cálculo Integral aplicado a Ingeniería Ambiental</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="chip"><span>👤</span> <span id="topName">Sin registrar</span></span>
+      <span class="chip"><span>🎯</span> <b id="topScore">0</b>/50</span>
+      <span class="chip"><span>📍</span> <span id="topStep">Inicio</span></span>
+      <div class="progress" aria-label="Progreso del curso"><div class="bar" id="topBar"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Pantalla 1: Registro -->
+  <section class="screen active" id="screen-name">
+    <div class="hero">
+      <div>
+        <h1>Registro del estudiante 🧑‍🎓</h1>
+        <p>
+          Esta actividad es <b>secuencial</b>: primero registras tu nombre, luego avanzas por <b>cinco contextos reales</b>.
+          En cada contexto verás una explicación completa con una simulación (gráfica + datos) y un procedimiento guiado.
+          Después responderás <b>cinco preguntas</b> (2 puntos cada una). Al final podrás descargar tu certificado.
+        </p>
+        <div class="note">
+          <b>Regla de navegación:</b> solo se habilita el avance cuando completas cada bloque (contexto → preguntas).
+          Esto sirve como evidencia del proceso evaluativo durante el curso.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ingresa tu nombre completo</h2>
+        <label for="studentName">Nombre completo</label>
+        <input id="studentName" type="text" placeholder="Ej.: María Fernanda Pérez Gómez" autocomplete="name"/>
+        <div class="spacer"></div>
+        <button class="btn brand" id="btnSaveName">Enviar nombre ✅</button>
+        <p class="small muted" style="margin-top:10px">
+          * El nombre se usará para generar el certificado final. No se envía a ningún servidor: todo queda en tu navegador.
+        </p>
+      </div>
+
+      <div class="row">
+        <div class="kpi">
+          <div class="big">5</div>
+          <div class="small">Contextos ambientales</div>
+        </div>
+        <div class="kpi">
+          <div class="big">25</div>
+          <div class="small">Preguntas evaluativas</div>
+        </div>
+        <div class="kpi">
+          <div class="big">50</div>
+          <div class="small">Puntos totales</div>
+        </div>
+        <div class="kpi">
+          <div class="big">100%</div>
+          <div class="small">Secuencial y trazable</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 2: Contexto (explicación completa) -->
+  <section class="screen" id="screen-context">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="badge" id="ctxBadge">📘 Contexto 1/5</div>
+          <h1 id="ctxTitle" style="margin-top:10px">—</h1>
+          <p id="ctxSubtitle" class="muted">—</p>
+        </div>
+        <div class="kpi" style="min-width:240px">
+          <div class="small">Método principal</div>
+          <div class="big" id="ctxMethod">—</div>
+          <div class="small muted" id="ctxUnits">—</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <!-- Importante: pantalla completa dedicada al contexto -->
+      <div class="grid two">
+        <div class="card soft">
+          <h2>Contexto real (historia técnica) 🌎</h2>
+          <div id="ctxStory"></div>
+
+          <div class="rule"></div>
+
+          <h2>Qué representa la integral (significado físico) 🔎</h2>
+          <div id="ctxMeaning"></div>
+
+          <div class="rule"></div>
+
+          <h2>Procedimiento guiado (paso a paso) 🧾</h2>
+          <div id="ctxProcedure"></div>
+
+          <div class="rule"></div>
+
+          <div class="note">
+            <b>Antes de pasar a las preguntas:</b> ajusta los controles, observa cómo cambia la gráfica y verifica
+            el significado de unidades y magnitudes. Luego responde las 5 preguntas evaluativas.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Simulación e interacción 📈</h2>
+          <p class="muted" id="simHint">Mueve los controles y analiza la gráfica y los resultados calculados.</p>
+
+          <div class="controls" id="simControls"></div>
+
+          <div class="spacer"></div>
+          <canvas class="chart" id="chart" width="900" height="420" aria-label="Gráfica interactiva"></canvas>
+
+          <div class="spacer"></div>
+          <div class="row">
+            <div class="kpi" style="flex:1; min-width:240px">
+              <div class="small" id="out1Label">—</div>
+              <div class="big mono" id="out1Val">—</div>
+              <div class="small muted" id="out1Note">—</div>
+            </div>
+            <div class="kpi" style="flex:1; min-width:240px">
+              <div class="small" id="out2Label">—</div>
+              <div class="big mono" id="out2Val">—</div>
+              <div class="small muted" id="out2Note">—</div>
+            </div>
+          </div>
+
+          <div class="footerActions">
+            <button class="btn brand" id="btnGoQuiz">Ir a preguntas (5) ➜</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 3: Preguntas del contexto -->
+  <section class="screen" id="screen-quiz">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="badge" id="quizBadge">🧠 Preguntas — Contexto 1/5</div>
+          <h1 id="quizTitle" style="margin-top:10px">—</h1>
+          <p class="muted">Responde las 5 preguntas. Cada una vale <b>2 puntos</b>. Total por contexto: <b>10 puntos</b>.</p>
+        </div>
+        <div class="kpi" style="min-width:250px">
+          <div class="small">Puntaje en este contexto</div>
+          <div class="big"><span id="ctxScore">0</span>/10</div>
+          <div class="small muted">Se calcula al enviar.</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <div class="grid quiz" id="quizContainer"></div>
+
+      <div class="footerActions">
+        <button class="btn brand" id="btnSubmitQuiz">Enviar respuestas ✅</button>
+      </div>
+
+      <div id="quizAfter" style="display:none; margin-top:16px">
+        <div class="rule"></div>
+        <h2>Retroalimentación del contexto 📌</h2>
+        <p class="muted">Aquí se muestra qué estuvo correcto y qué mejorar (evidencia de verificación y regulación).</p>
+        <div id="quizFeedback"></div>
+
+        <div class="footerActions">
+          <button class="btn good" id="btnNext">Continuar ➜</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 4: Certificado -->
+  <section class="screen" id="screen-certificate">
+    <div class="card" id="certificateCard">
+      <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start">
+        <div>
+          <div class="badge">📄 Certificado / Evidencia evaluativa</div>
+          <h1 style="margin-top:10px">EcoIntegral — Cálculo Integral aplicado 🌿</h1>
+          <p class="muted">
+            Este documento resume el recorrido del estudiante por los cinco contextos:
+            simulaciones usadas, parámetros explorados, respuestas dadas, soluciones esperadas y puntajes.
+          </p>
+        </div>
+        <div class="kpi" style="min-width:280px">
+          <div class="small">Estudiante</div>
+          <div class="big" id="certName">—</div>
+          <div class="small muted" id="certMeta">—</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <div class="row">
+        <div class="kpi" style="flex:1; min-width:240px">
+          <div class="small">Puntaje total</div>
+          <div class="big" id="certScore">0/50</div>
+          <div class="small muted" id="certScoreNote">—</div>
+        </div>
+        <div class="kpi" style="flex:1; min-width:240px">
+          <div class="small">Evidencias</div>
+          <div class="big">5 contextos</div>
+          <div class="small muted">25 preguntas + simulaciones</div>
+        </div>
+        <div class="kpi" style="flex:1; min-width:240px">
+          <div class="small">Trazabilidad</div>
+          <div class="big">100%</div>
+          <div class="small muted">Secuencial + tiempos</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <h2>Resumen por contexto</h2>
+      <div id="certSummary"></div>
+
+      <div class="rule"></div>
+
+      <h2>Detalle de respuestas (por pregunta)</h2>
+      <div id="certDetails"></div>
+
+      <div class="footerActions">
+<button class="btn brand" id="btnPrint">Descargar versión imprimible (HTML) 🖨️</button>
+        <button class="btn secondary" id="btnRestart">Reiniciar actividad 🔄</button>
+      </div>
+
+      <p class="small muted" style="margin-top:10px">
+        Nota: Use “Versión imprimible (HTML)” para imprimir o guardar como PDF desde el navegador.y luego <b>Imprimir → Guardar como PDFardar como PDF</b>.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<!-- jsPDF (CDN). Si no hay internet, se usa impresión como alternativa. -->
+<script>
+/* =========================================================
+   EcoIntegral — SPA secuencial (sin navegación libre)
+   - Pantallas: Nombre → Contexto → Preguntas → ... → Certificado
+   - 5 contextos, 5 preguntas por contexto (2 pts c/u) => 50
+   ========================================================= */
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const fmt = (x, d=3) => (Number.isFinite(x) ? x.toFixed(d) : "—");
+const fmt2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : "—");
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function nowISO(){
+  const d = new Date();
+  const pad = (n)=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function setScreen(id){
+  $$(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+function updateTopBar(){
+  const totalSteps = 1 + contexts.length*2 + 1; // name + (context+quiz)*5 + certificate
+  // Step indexing: 0 name, then 1..10 for 5*(ctx+quiz), then 11 certificate
+  let stepIdx = 0;
+  if(state.phase === "name") stepIdx = 0;
+  else if(state.phase === "context") stepIdx = 1 + state.ctxIndex*2;
+  else if(state.phase === "quiz") stepIdx = 1 + state.ctxIndex*2 + 1;
+  else if(state.phase === "certificate") stepIdx = totalSteps-1;
+
+  const pct = Math.round((stepIdx/(totalSteps-1))*100);
+  $("#topBar").style.width = pct + "%";
+
+  $("#topName").textContent = state.studentName ? state.studentName : "Sin registrar";
+  $("#topScore").textContent = state.totalScore;
+  if(state.phase === "name") $("#topStep").textContent = "Registro";
+  if(state.phase === "context") $("#topStep").textContent = `Contexto ${state.ctxIndex+1}/5`;
+  if(state.phase === "quiz") $("#topStep").textContent = `Preguntas ${state.ctxIndex+1}/5`;
+  if(state.phase === "certificate") $("#topStep").textContent = "Certificado";
+}
+
+/* ========= Contextos (5) =========
+Cada contexto define:
+- story (HTML)
+- meaning (HTML)
+- procedure (HTML)
+- simulation: sliders + función + salidas
+- quiz: 5 preguntas (MCQ o numéricas) con validación numérica
+*/
+const contexts = [
+  {
+    id: "C1",
+    title: "Lluvia → escorrentía → volumen en una microcuenca de Riohacha ☔️🏞️",
+    subtitle: "Modela la acumulación de lluvia efectiva en el tiempo y estima el volumen de agua generado.",
+    method: "Sustitución (u-sub)",
+    units: "t en horas, I(t) en mm/h, volumen en m³",
+    story: `
+      <p>
+        En temporada de lluvias, una microcuenca cercana a <b>Riohacha</b> recibe una precipitación variable.
+        Para un evento de tormenta, la intensidad de lluvia (mm/h) suele iniciar alta y luego decrecer.
+      </p>
+      <p>
+        Un modelo simple (y útil para el aprendizaje) es:
+        <span class="mono"><b>I(t) = I0 · e^{-k t} + Ib</b></span>,
+        donde <b>I0</b> es el pico inicial, <b>k</b> controla qué tan rápido decae la lluvia y <b>Ib</b> es una “lluvia base”.
+      </p>
+      <p>
+        En ingeniería ambiental, la integral aparece de forma natural: si conoces una <b>tasa</b> (intensidad), la integral te da
+        la <b>cantidad acumulada</b> en un intervalo de tiempo.
+      </p>
+      <div class="note">
+        🎯 <b>Meta del contexto:</b> calcular la lluvia acumulada <span class="mono">D = ∫ I(t) dt</span> y, a partir de un área de drenaje,
+        estimar el <b>volumen</b> aproximado de agua generado.
+      </div>
+    `,
+    meaning: `
+      <p>
+        La integral definida <span class="mono"><b>D = ∫<sub>0</sub><sup>T</sup> I(t) dt</b></span> representa la <b>profundidad acumulada</b>
+        de lluvia (en mm) entre 0 y T horas.
+      </p>
+      <p>
+        Si consideras un área de drenaje <span class="mono">A</span> (km²), puedes estimar el volumen:
+        <span class="mono"><b>V ≈ A · 10⁶ · (D/1000)</b></span>,
+        donde <span class="mono">10⁶</span> convierte km² a m² y <span class="mono">D/1000</span> convierte mm a m.
+      </p>
+      <p class="small muted">
+        En un proyecto real se incluiría infiltración, pérdidas iniciales y coeficientes de escorrentía.
+        Aquí nos enfocamos en el núcleo matemático: <b>acumulación</b> por integración.
+      </p>
+    `,
+    procedure: `
+      <p><b>1)</b> Identifica la integral: <span class="mono">D = ∫ (I0 e^{-kt} + Ib) dt</span>.</p>
+      <p><b>2)</b> Separa por linealidad: <span class="mono">D = I0 ∫ e^{-kt} dt + Ib ∫ 1 dt</span>.</p>
+      <p><b>3)</b> Sustitución: toma <span class="mono">u = -kt</span> ⇒ <span class="mono">du = -k dt</span> ⇒ <span class="mono">dt = -du/k</span>.</p>
+      <p><b>4)</b> Entonces <span class="mono">∫ e^{-kt} dt = -(1/k) e^{-kt}</span>. Con límites 0 a T:</p>
+      <p class="mono"><b>D(T) = (I0/k)·(1 - e^{-kT}) + Ib·T</b></p>
+      <p><b>5)</b> Convierte unidades y calcula el volumen <span class="mono">V</span>.</p>
+      <div class="note small">
+        ✅ Verificación rápida: si aumentas T, D debe aumentar; si k es muy grande, la lluvia decae rápido y D crece menos.
+      </div>
+    `,
+    sim: {
+      xLabel: "Tiempo t (h)",
+      yLabel: "Intensidad I(t) (mm/h)",
+      domain: {min:0, max:6},
+      params: [
+        {key:"I0", label:"Pico inicial I0 (mm/h)", min:10, max:90, step:1, value:55},
+        {key:"k",  label:"Tasa de decaimiento k (1/h)", min:0.15, max:1.20, step:0.01, value:0.55},
+        {key:"Ib", label:"Lluvia base Ib (mm/h)", min:0, max:15, step:0.5, value:2.0},
+        {key:"T",  label:"Duración T (h)", min:1, max:6, step:0.25, value:4},
+        {key:"A",  label:"Área A (km²)", min:0.2, max:12, step:0.1, value:3.5}
+      ],
+      f: (t,p)=> p.I0*Math.exp(-p.k*t) + p.Ib,
+      outputs: (p)=>{
+        const D = (p.I0/p.k)*(1 - Math.exp(-p.k*p.T)) + p.Ib*p.T; // mm
+        const V = (p.A*1e6)*(D/1000); // m^3
+        return {
+          out1Label:"Lluvia acumulada D (mm)",
+          out1Val: D,
+          out1Note:"D = ∫ I(t) dt entre 0 y T",
+          out2Label:"Volumen estimado V (m³)",
+          out2Val: V,
+          out2Note:"V ≈ A·10⁶·(D/1000)"
+        };
+      }
+    },
+    quiz: (p,derived)=> {
+      const D = derived.D, V = derived.V;
+      const tolD = 0.02*Math.max(1, Math.abs(D));
+      const tolV = 0.02*Math.max(1, Math.abs(V));
+      return [
+        {
+          type:"mcq",
+          text:"1) ¿Qué representa físicamente la integral ∫₀ᵀ I(t) dt en este contexto?",
+          options:[
+            "La intensidad instantánea de lluvia en t = T.",
+            "La profundidad acumulada de lluvia entre 0 y T.",
+            "El área bajo la curva convertida automáticamente a m³ sin datos adicionales.",
+            "La derivada de I(t) respecto al tiempo."
+          ],
+          correct:1,
+          explain:"La integral de una tasa (mm/h) en el tiempo da acumulación (mm)."
+        },
+        {
+          type:"mcq",
+          text:"2) Para integrar ∫ e^{-kt} dt por sustitución, una elección correcta es:",
+          options:[
+            "u = e^{-kt}, du = -k e^{-kt} dt",
+            "u = -kt, du = -k dt",
+            "u = t, du = dt (no cambia nada)",
+            "u = k, du = 0"
+          ],
+          correct:1,
+          explain:"Con u=-kt se transforma la exponencial y aparece dt = -du/k."
+        },
+        {
+          type:"num",
+          text:`3) Con tus valores actuales, ¿cuánto vale la lluvia acumulada D (mm)? (redondea a 2 decimales)`,
+          placeholder:"Ej.: 123.45",
+          correctValue:D, tol:tolD,
+          explain:`Usa D(T) = (I0/k)(1 - e^{-kT}) + Ib·T. Tu simulación muestra D ≈ ${fmt2(D)} mm.`
+        },
+        {
+          type:"mcq",
+          text:"4) ¿Qué conversión es correcta para pasar de D (mm) a metros?",
+          options:[
+            "D(m) = D(mm) · 1000",
+            "D(m) = D(mm) / 1000",
+            "D(m) = D(mm) / 100",
+            "D(m) = D(mm) · 10⁶"
+          ],
+          correct:1,
+          explain:"1 m = 1000 mm ⇒ D(m) = D(mm)/1000."
+        },
+        {
+          type:"num",
+          text:`5) Con tus valores actuales, ¿cuál es el volumen estimado V (m³)? (redondea a 2 decimales)`,
+          placeholder:"Ej.: 25000",
+          correctValue:V, tol:tolV,
+          explain:`V ≈ A·10⁶·(D/1000). La simulación muestra V ≈ ${fmt2(V)} m³.`
+        }
+      ];
+    }
+  },
+
+  {
+    id: "C2",
+    title: "Descarga contaminante con decaimiento: tasa q(t)=t·e^{-kt} 🧪⏱️",
+    subtitle: "Acumulación de masa descargada con un integrando producto (ideal para integración por partes).",
+    method: "Integración por partes",
+    units: "t en horas, q(t) en kg/h, masa M en kg",
+    story: `
+      <p>
+        Una planta (hipotética) descarga un contaminante en un canal durante un mantenimiento.
+        Al inicio, la descarga aumenta (porque el sistema se abre), pero luego disminuye por control y limpieza.
+      </p>
+      <p>
+        Un modelo didáctico para la tasa de descarga es:
+        <span class="mono"><b>q(t) = t · e^{-k t}</b></span> (kg/h).
+        Aquí, <b>t</b> hace crecer la tasa al inicio y <b>e^{-kt}</b> la hace decaer con el tiempo.
+      </p>
+      <div class="note">
+        🎯 <b>Meta del contexto:</b> calcular la masa total descargada
+        <span class="mono">M = ∫₀ᵀ q(t) dt</span> y analizar cómo cambia con <b>k</b> y con la duración <b>T</b>.
+      </div>
+    `,
+    meaning: `
+      <p>
+        La integral definida <span class="mono"><b>M = ∫₀ᵀ t·e^{-kt} dt</b></span> suma (acumula) la descarga en el tiempo.
+        Como <span class="mono">q(t)</span> está en kg/h, la integral está en <b>kg</b>.
+      </p>
+      <p>
+        Este tipo de integrales de <b>producto</b> se resuelven naturalmente con integración por partes:
+        <span class="mono">∫ u dv = u·v − ∫ v du</span>.
+      </p>
+    `,
+    procedure: `
+      <p><b>1)</b> Identifica el integrando como producto: <span class="mono">t · e^{-kt}</span>.</p>
+      <p><b>2)</b> Elige: <span class="mono"><b>u = t</b> ⇒ du = dt</span> y <span class="mono"><b>dv = e^{-kt} dt</b></span>.</p>
+      <p><b>3)</b> Integra dv: <span class="mono">v = ∫ e^{-kt} dt = -(1/k)e^{-kt}</span>.</p>
+      <p><b>4)</b> Aplica la fórmula:</p>
+      <p class="mono"><b>∫ t e^{-kt} dt = t·(-(1/k)e^{-kt}) − ∫ (-(1/k)e^{-kt})·(1) dt</b></p>
+      <p class="mono"><b>= -(t/k)e^{-kt} + (1/k)∫ e^{-kt} dt = -(t/k)e^{-kt} − (1/k²)e^{-kt} + C</b></p>
+      <p><b>5)</b> Con límites 0 a T:</p>
+      <p class="mono"><b>M(T) = [-(t/k)e^{-kt} − (1/k²)e^{-kt}]₀ᵀ</b></p>
+      <p class="mono"><b>M(T) = (1/k²)(1 − e^{-kT}) − (T/k)e^{-kT}</b></p>
+      <div class="note small">
+        ✅ Verificación rápida: si k aumenta mucho, el decaimiento es rápido y M disminuye.
+      </div>
+    `,
+    sim: {
+      xLabel: "Tiempo t (h)",
+      yLabel: "Tasa q(t) (kg/h)",
+      domain: {min:0, max:8},
+      params: [
+        {key:"k",  label:"Parámetro k (1/h)", min:0.15, max:1.10, step:0.01, value:0.45},
+        {key:"T",  label:"Duración T (h)", min:2, max:8, step:0.25, value:6},
+        {key:"S",  label:"Factor de escala S (kg/h por unidad)", min:0.5, max:5, step:0.1, value:1.8}
+      ],
+      f: (t,p)=> (p.S*t*Math.exp(-p.k*t)),
+      outputs: (p)=>{
+        const k=p.k, T=p.T, S=p.S;
+        const M = S*((1/(k*k))*(1 - Math.exp(-k*T)) - (T/k)*Math.exp(-k*T)); // kg
+        // Momento del pico de t e^{-kt}: t=1/k
+        const tPeak = 1/k;
+        const qPeak = S*(tPeak*Math.exp(-k*tPeak));
+        return {
+          out1Label:"Masa acumulada M (kg)",
+          out1Val:M,
+          out1Note:"M = ∫₀ᵀ q(t) dt",
+          out2Label:"Pico de descarga (t*, q*)",
+          out2Val: qPeak,
+          out2Note:`t* ≈ 1/k = ${fmt2(tPeak)} h`
+        };
+      }
+    },
+    quiz: (p,derived)=>{
+      const M = derived.M;
+      const tPeak = 1/p.k;
+      const tolM = 0.03*Math.max(1, Math.abs(M));
+      return [
+        {
+          type:"mcq",
+          text:"1) En integración por partes, una elección estándar para ∫ t·e^{-kt} dt es:",
+          options:[
+            "u = e^{-kt}, dv = t dt",
+            "u = t, dv = e^{-kt} dt",
+            "u = k, dv = e^{-t} dt",
+            "u = e^{kt}, dv = t dt"
+          ],
+          correct:1,
+          explain:"Se elige u=t porque al derivar se simplifica (du=dt), y dv=e^{-kt}dt se integra fácilmente."
+        },
+        {
+          type:"num",
+          text:"2) Con tus valores actuales, ¿en qué tiempo aproximado ocurre el pico de q(t)=t·e^{-kt}? (t* ≈ 1/k) — responde en horas.",
+          placeholder:"Ej.: 2.22",
+          correctValue:tPeak,
+          tol:0.03*Math.max(1, Math.abs(tPeak)),
+          explain:`Para t·e^{-kt}, el máximo ocurre cerca de t*=1/k. Con tus valores: t*≈${fmt2(tPeak)} h.`
+        },
+        {
+          type:"mcq",
+          text:"3) Si q(t) está en kg/h, entonces M = ∫ q(t) dt queda en:",
+          options:["kg/h²", "kg", "h/kg", "adimensional"],
+          correct:1,
+          explain:"Integrar respecto al tiempo multiplica por horas: (kg/h)·h = kg."
+        },
+        {
+          type:"num",
+          text:"4) Con tus valores actuales, ¿cuál es la masa acumulada M (kg) en [0,T]? (2 decimales)",
+          placeholder:"Ej.: 7.50",
+          correctValue:M,
+          tol:tolM,
+          explain:`M(T)=S[(1/k²)(1-e^{-kT})-(T/k)e^{-kT}]. Simulación: M≈${fmt2(M)} kg.`
+        },
+        {
+          type:"mcq",
+          text:"5) ¿Qué afirmación es correcta si aumentas k manteniendo T fijo?",
+          options:[
+            "El decaimiento es más lento, así que M aumenta.",
+            "El decaimiento es más rápido, así que M tiende a disminuir.",
+            "M no cambia porque la integral siempre es constante.",
+            "El pico ocurre más tarde (t* aumenta)."
+          ],
+          correct:1,
+          explain:"Al aumentar k, e^{-kt} cae más rápido, la descarga se “apaga” antes y M disminuye; además t*=1/k disminuye."
+        }
+      ];
+    }
+  },
+
+  {
+    id: "C3",
+    title: "Energía asociada a oleaje: integral trigonométrica de sin²(ωt) 🌊⚡",
+    subtitle: "Integra una función trigonométrica para estimar energía acumulada en un periodo.",
+    method: "Integrales trigonométricas (identidades)",
+    units: "t en s, potencia P(t) en kW, energía E en kWh",
+    story: `
+      <p>
+        En zonas costeras, el oleaje produce variaciones periódicas.
+        Para un dispositivo didáctico (p. ej., un sensor/convertidor), supón que la potencia instantánea es proporcional a <span class="mono">sin²(ωt)</span>.
+      </p>
+      <p>
+        Usamos el modelo:
+        <span class="mono"><b>P(t) = P0 · sin²(ωt) + Pb</b></span> (kW),
+        donde <b>P0</b> es amplitud, <b>ω</b> es la frecuencia angular y <b>Pb</b> una potencia base.
+      </p>
+      <div class="note">
+        🎯 <b>Meta del contexto:</b> estimar la energía acumulada
+        <span class="mono">E = ∫ P(t) dt</span> y comprender por qué la identidad trigonométrica simplifica la integral.
+      </div>
+    `,
+    meaning: `
+      <p>
+        La energía es la acumulación de potencia en el tiempo.
+        Si <span class="mono">P(t)</span> está en kW y el tiempo está en horas, la integral queda en <b>kWh</b>.
+        En esta actividad, el tiempo está en segundos, así que convertimos al final.
+      </p>
+      <p>
+        Para integrar <span class="mono">sin²(ωt)</span> se usa la identidad:
+        <span class="mono"><b>sin²(x) = (1 − cos(2x))/2</b></span>.
+      </p>
+    `,
+    procedure: `
+      <p><b>1)</b> Plantea: <span class="mono">E = ∫₀ᵀ [P0 sin²(ωt) + Pb] dt</span>.</p>
+      <p><b>2)</b> Sustituye identidad: <span class="mono">sin²(ωt) = (1 − cos(2ωt))/2</span>.</p>
+      <p><b>3)</b> Integra término a término:</p>
+      <p class="mono"><b>∫ sin²(ωt) dt = ∫ (1/2) dt − ∫ (cos(2ωt)/2) dt</b></p>
+      <p class="mono"><b>= t/2 − sin(2ωt)/(4ω)</b></p>
+      <p><b>4)</b> Con límites 0 a T y suma el término Pb·T:</p>
+      <p class="mono"><b>E(T) = P0 [T/2 − sin(2ωT)/(4ω)] + Pb·T</b></p>
+      <p><b>5)</b> Conversión: si T está en segundos, divide entre 3600 para pasar a horas.</p>
+      <div class="note small">
+        ✅ Si T cubre muchos ciclos completos, el término seno oscila y la parte dominante es aproximadamente (P0/2 + Pb)·T.
+      </div>
+    `,
+    sim: {
+      xLabel: "Tiempo t (s)",
+      yLabel: "Potencia P(t) (kW)",
+      domain: {min:0, max:60},
+      params: [
+        {key:"P0", label:"Amplitud P0 (kW)", min:2, max:30, step:0.5, value:12},
+        {key:"Pb", label:"Base Pb (kW)", min:0, max:8, step:0.2, value:1.2},
+        {key:"w",  label:"Frecuencia angular ω (rad/s)", min:0.10, max:1.20, step:0.01, value:0.55},
+        {key:"T",  label:"Ventana T (s)", min:10, max:60, step:1, value:45}
+      ],
+      f: (t,p)=> p.P0*Math.pow(Math.sin(p.w*t),2) + p.Pb,
+      outputs: (p)=>{
+        const P0=p.P0, Pb=p.Pb, w=p.w, T=p.T;
+        const E_sec = P0*(T/2 - Math.sin(2*w*T)/(4*w)) + Pb*T; // kW*s
+        const E_kWh = E_sec/3600; // kWh
+        const P_avg = E_sec/T; // kW (promedio en la ventana)
+        return {
+          out1Label:"Energía acumulada E (kWh)",
+          out1Val:E_kWh,
+          out1Note:"E = ∫ P(t) dt (conversión a horas)",
+          out2Label:"Potencia promedio (kW)",
+          out2Val:P_avg,
+          out2Note:"P̄ = E/T (en kW)"
+        };
+      }
+    },
+    quiz: (p,derived)=>{
+      const E=derived.E, Pavg=derived.Pavg;
+      return [
+        {
+          type:"mcq",
+          text:"1) ¿Qué identidad facilita integrar sin²(ωt)?",
+          options:[
+            "sin²(x)=1−sin(x)",
+            "sin²(x)=(1−cos(2x))/2",
+            "sin²(x)=(1+cos(2x))/2",
+            "sin²(x)=cos²(x)"
+          ],
+          correct:1,
+          explain:"La identidad sin²(x)=(1−cos(2x))/2 convierte la integral en términos de cos(2x) y constantes."
+        },
+        {
+          type:"mcq",
+          text:"2) Si P(t) está en kW y t está en segundos, entonces ∫ P(t) dt produce inicialmente:",
+          options:[
+            "kW",
+            "kWh",
+            "kW·s (y luego se convierte a kWh)",
+            "s/kW"
+          ],
+          correct:2,
+          explain:"La integral en segundos da kW·s; para kWh se divide entre 3600."
+        },
+        {
+          type:"num",
+          text:"3) Con tus valores actuales, ¿cuál es la energía E (kWh) en [0,T]? (2 decimales)",
+          placeholder:"Ej.: 0.25",
+          correctValue:E,
+          tol:0.03*Math.max(1, Math.abs(E)),
+          explain:`E(T)=P0[T/2−sin(2ωT)/(4ω)]+Pb·T; luego /3600. Simulación: E≈${fmt2(E)} kWh.`
+        },
+        {
+          type:"num",
+          text:"4) Con tus valores actuales, ¿cuál es la potencia promedio P̄ (kW) en la ventana? (2 decimales)",
+          placeholder:"Ej.: 6.50",
+          correctValue:Pavg,
+          tol:0.03*Math.max(1, Math.abs(Pavg)),
+          explain:`P̄ = (1/T)∫₀ᵀ P(t)dt. Simulación: P̄≈${fmt2(Pavg)} kW.`
+        },
+        {
+          type:"mcq",
+          text:"5) Si aumentas P0 manteniendo ω y T fijos, ¿qué ocurre con E?",
+          options:[
+            "E disminuye porque la potencia oscila más.",
+            "E aumenta aproximadamente de forma proporcional, porque la integral es lineal en P0.",
+            "E no cambia porque sin² siempre está entre 0 y 1.",
+            "E solo cambia si también cambia ω."
+          ],
+          correct:1,
+          explain:"Por linealidad de la integral, el término con P0 escala la energía."
+        }
+      ];
+    }
+  },
+
+  {
+    id: "C4",
+    title: "Concentración en un tramo: integral racional (fracciones parciales) 💧🧩",
+    subtitle: "Integra una función racional para estimar una magnitud acumulada a lo largo de un transecto.",
+    method: "Funciones racionales (fracciones parciales)",
+    units: "x en km, C(x) en mg/L (modelo), índice acumulado en unidades relativas",
+    story: `
+      <p>
+        En monitoreo ambiental, una forma didáctica de representar una concentración que cambia con la distancia es mediante una función racional.
+        Por ejemplo, una concentración puede disminuir al alejarse de un punto de descarga y estabilizarse río abajo.
+      </p>
+      <p>
+        Usaremos un modelo simplificado:
+        <span class="mono"><b>C(x) = S · (m x + n) / ((x + p)(x + q))</b></span>,
+        con <b>x</b> en km y parámetros positivos <b>p, q</b> (evitan singularidades en el tramo).
+      </p>
+      <div class="note">
+        🎯 <b>Meta del contexto:</b> calcular un índice acumulado
+        <span class="mono">J = ∫₀ᴸ C(x) dx</span> y reconocer cuándo conviene fracciones parciales.
+      </div>
+    `,
+    meaning: `
+      <p>
+        Aunque en un proyecto real la masa dependería del caudal y del área transversal, aquí usamos <b>J</b> como
+        un <b>índice de exposición acumulada</b> en el tramo [0, L]. La matemática clave es integrar una función racional.
+      </p>
+      <p>
+        Cuando el denominador se factoriza en términos lineales, es común descomponer:
+        <span class="mono"><b>(m x + n)/((x+p)(x+q)) = A/(x+p) + B/(x+q)</b></span>.
+      </p>
+    `,
+    procedure: `
+      <p><b>1)</b> Plantea la descomposición: <span class="mono">(m x + n)/((x+p)(x+q)) = A/(x+p) + B/(x+q)</span>.</p>
+      <p><b>2)</b> Multiplica por <span class="mono">(x+p)(x+q)</span>:</p>
+      <p class="mono"><b>m x + n = A(x+q) + B(x+p)</b></p>
+      <p><b>3)</b> Igualando coeficientes:</p>
+      <p class="mono"><b>A + B = m</b>  y  <b>Aq + Bp = n</b></p>
+      <p><b>4)</b> Resuelve A y B, luego integra:</p>
+      <p class="mono"><b>∫ [A/(x+p) + B/(x+q)] dx = A ln|x+p| + B ln|x+q| + C</b></p>
+      <p><b>5)</b> Con límites 0 a L y multiplica por el factor S.</p>
+      <div class="note small">
+        ✅ Si p y q son muy grandes, la función cambia lentamente; si están cerca de 0, el cambio es más abrupto.
+      </div>
+    `,
+    sim: {
+      xLabel: "Distancia x (km)",
+      yLabel: "C(x) (u. relativas)",
+      domain: {min:0, max:20},
+      params: [
+        {key:"m", label:"Pendiente m", min:0.2, max:4.0, step:0.1, value:1.5},
+        {key:"n", label:"Intercepto n", min:0.2, max:6.0, step:0.1, value:2.2},
+        {key:"p", label:"Parámetro p (km)", min:0.5, max:8.0, step:0.1, value:1.6},
+        {key:"q", label:"Parámetro q (km)", min:1.0, max:12.0, step:0.1, value:4.5},
+        {key:"S", label:"Escala S", min:0.5, max:5.0, step:0.1, value:1.0},
+        {key:"L", label:"Longitud L (km)", min:5, max:20, step:0.5, value:12}
+      ],
+      f: (x,p)=> p.S*((p.m*x + p.n)/((x+p.p)*(x+p.q))),
+      outputs: (p)=>{
+        // A,B for (m x + n)/((x+p)(x+q)) = A/(x+p) + B/(x+q)
+        const m=p.m, n=p.n, P=p.p, Q=p.q, S=p.S, L=p.L;
+        // Solve:
+        // A + B = m
+        // A*Q + B*P = n
+        // => A = (n - mP)/(Q - P), B = m - A
+        const A = (n - m*P)/(Q - P);
+        const B = m - A;
+        const J = S*(A*Math.log((L+P)/(0+P)) + B*Math.log((L+Q)/(0+Q))); // relative units
+        const C0 = S*((m*0+n)/((0+P)*(0+Q)));
+        return {
+          out1Label:"Índice acumulado J",
+          out1Val:J,
+          out1Note:"J = ∫₀ᴸ C(x) dx (modelo)",
+          out2Label:"Concentración al inicio C(0)",
+          out2Val:C0,
+          out2Note:"C(0) para referencia"
+        };
+      }
+    },
+    quiz: (p,derived)=>{
+      const J=derived.J;
+      const A=derived.A, B=derived.B;
+      return [
+        {
+          type:"mcq",
+          text:"1) ¿Por qué es útil fracciones parciales cuando el denominador es (x+p)(x+q)?",
+          options:[
+            "Porque convierte una racional en suma de términos tipo 1/(x+a), integrables con logaritmos.",
+            "Porque evita usar límites.",
+            "Porque transforma cualquier función en trigonométrica.",
+            "Porque siempre elimina los parámetros."
+          ],
+          correct:0,
+          explain:"La descomposición produce términos cuya integral es logarítmica."
+        },
+        {
+          type:"mcq",
+          text:"2) Si (m x + n)/((x+p)(x+q)) = A/(x+p) + B/(x+q), entonces la integral indefinida incluye:",
+          options:[
+            "A·sin(x+p) + B·cos(x+q)",
+            "A·ln|x+p| + B·ln|x+q|",
+            "A/(x+p)² + B/(x+q)²",
+            "A·e^{x+p} + B·e^{x+q}"
+          ],
+          correct:1,
+          explain:"∫ 1/(x+a) dx = ln|x+a| + C."
+        },
+        {
+          type:"num",
+          text:"3) Con tus valores actuales, ¿cuál es el índice acumulado J = ∫₀ᴸ C(x) dx? (2 decimales)",
+          placeholder:"Ej.: 1.25",
+          correctValue:J,
+          tol:0.03*Math.max(1, Math.abs(J)),
+          explain:`J = S[A ln((L+p)/p) + B ln((L+q)/q)]. Simulación: J≈${fmt2(J)}.`
+        },
+        {
+          type:"mcq",
+          text:"4) Si aumentas simultáneamente p y q (manteniendo m,n,L), ¿qué tendencia esperas en J?",
+          options:[
+            "J tiende a aumentar porque el denominador disminuye.",
+            "J tiende a disminuir porque el denominador crece y C(x) baja.",
+            "J no cambia porque los logaritmos se cancelan siempre.",
+            "J se vuelve negativo necesariamente."
+          ],
+          correct:1,
+          explain:"Al crecer p y q, (x+p)(x+q) aumenta, C(x) se reduce y el acumulado suele bajar."
+        },
+        {
+          type:"mcq",
+          text:"5) ¿Qué condición debe cumplirse para que la fórmula A=(n-mp)/(q-p) sea válida?",
+          options:[
+            "q = p",
+            "q ≠ p",
+            "p = 0",
+            "m = 0"
+          ],
+          correct:1,
+          explain:"Si q=p, el sistema se vuelve singular (no se puede dividir por q−p)."
+        }
+      ];
+    }
+  },
+
+  {
+    id: "C5",
+    title: "Datos tabulados de caudal: integración numérica (Trapecios vs Simpson) 🧮📊",
+    subtitle: "Cuando no tienes una función cerrada, integras datos: volumen acumulado a partir de caudales horarios.",
+    method: "Integración numérica",
+    units: "t en h, Q en m³/s, volumen en m³",
+    story: `
+      <p>
+        En la práctica de ingeniería ambiental, muchas veces <b>no</b> tienes una ecuación para el caudal:
+        tienes <b>datos</b> (mediciones) en intervalos de tiempo.
+      </p>
+      <p>
+        Supón que registras el caudal <span class="mono">Q</span> (m³/s) cada hora durante un evento.
+        El volumen acumulado en el intervalo se aproxima con integración numérica:
+        <span class="mono"><b>V ≈ ∫ Q(t) dt</b></span>.
+      </p>
+      <div class="note">
+        🎯 <b>Meta del contexto:</b> comparar Trapecios y Simpson y justificar su uso según el tipo de datos.
+      </div>
+    `,
+    meaning: `
+      <p>
+        Si <span class="mono">Q</span> está en m³/s y el tiempo está en horas, primero conviertes horas a segundos:
+        1 h = 3600 s.
+      </p>
+      <p>
+        <b>Trapecios</b> aproxima el área bajo la curva con trapecios. <b>Simpson</b> usa parábolas y suele ser más preciso
+        si los datos son suaves y el número de subintervalos es par.
+      </p>
+    `,
+    procedure: `
+      <p><b>1)</b> Datos tabulados: (tᵢ, Qᵢ) con paso h = 1 hora.</p>
+      <p><b>2)</b> Trapecios:</p>
+      <p class="mono"><b>V ≈ (h/2)[Q0 + 2(Q1+...+Q_{n-1}) + Qn]</b> · 3600</p>
+      <p><b>3)</b> Simpson 1/3 (requiere n par):</p>
+      <p class="mono"><b>V ≈ (h/3)[Q0 + 4(Q1+Q3+...) + 2(Q2+Q4+...) + Qn]</b> · 3600</p>
+      <p><b>4)</b> Interpretación: el resultado es volumen total (m³) en la ventana.</p>
+      <div class="note small">
+        ✅ Si los datos tienen picos bruscos o ruido, se recomienda discutir calidad de medición y sensibilidad del cálculo.
+      </div>
+    `,
+    sim: {
+      xLabel: "Tiempo (h)",
+      yLabel: "Caudal Q (m³/s)",
+      domain: {min:0, max:12},
+      params: [
+        {key:"scale", label:"Escala del evento (×)", min:0.5, max:2.5, step:0.1, value:1.0},
+        {key:"bias", label:"Ajuste base (m³/s)", min:-0.30, max:0.50, step:0.01, value:0.05}
+      ],
+      data: [0.30,0.42,0.55,0.80,1.10,1.35,1.22,1.05,0.82,0.66,0.52,0.40,0.32], // 13 puntos (0..12)
+      f: (t,p)=> null, // no función; se grafica datos
+      outputs: (p)=>{
+        const h = 1; // hour step
+        const Q = contexts[4].sim.data.map(v=> p.scale*v + p.bias);
+        const n = Q.length-1; // 12
+        // trapecios:
+        let sumTrap = Q[0] + Q[n];
+        for(let i=1;i<n;i++) sumTrap += 2*Q[i];
+        const V_trap_m3 = (h/2)*sumTrap*3600; // m³ (since Q m³/s and h hours)
+        // Simpson 1/3 (n must be even: 12 ok)
+        let sumS = Q[0] + Q[n];
+        for(let i=1;i<n;i++){
+          sumS += (i%2===1 ? 4 : 2)*Q[i];
+        }
+        const V_simp_m3 = (h/3)*sumS*3600;
+        // Relative difference:
+        const rel = Math.abs(V_simp_m3 - V_trap_m3) / Math.max(1, Math.abs(V_simp_m3));
+        return {
+          out1Label:"Volumen por Trapecios (m³)",
+          out1Val:V_trap_m3,
+          out1Note:"Aproximación con trapecios (h=1 h)",
+          out2Label:"Volumen por Simpson (m³)",
+          out2Val:V_simp_m3,
+          out2Note:`Diferencia relativa ≈ ${(rel*100).toFixed(2)}%`
+        };
+      }
+    },
+    quiz: (p,derived)=>{
+      const Vt=derived.Vt, Vs=derived.Vs;
+      return [
+        {
+          type:"mcq",
+          text:"1) En datos tabulados (sin función explícita), ¿por qué se usa integración numérica?",
+          options:[
+            "Porque no existe integral definida.",
+            "Porque la integral exacta siempre es imposible.",
+            "Porque se estima el área bajo la curva a partir de mediciones discretas.",
+            "Porque es más rápida que sumar."
+          ],
+          correct:2,
+          explain:"La integración numérica aproxima el área (acumulación) a partir de datos discretos."
+        },
+        {
+          type:"mcq",
+          text:"2) ¿Qué requisito tiene Simpson 1/3 para aplicarse en [t0, tn] con paso uniforme?",
+          options:[
+            "n debe ser impar.",
+            "n debe ser par (número de subintervalos).",
+            "h debe ser variable.",
+            "Q debe ser constante."
+          ],
+          correct:1,
+          explain:"Simpson 1/3 requiere un número par de subintervalos."
+        },
+        {
+          type:"num",
+          text:"3) Con tus valores actuales, ¿cuál es el volumen por Trapecios (m³)? (2 decimales)",
+          placeholder:"Ej.: 15000",
+          correctValue:Vt,
+          tol:0.02*Math.max(1, Math.abs(Vt)),
+          explain:`V_trap se calcula con (h/2)[Q0+2ΣQi+Qn]·3600. Simulación: V≈${fmt2(Vt)} m³.`
+        },
+        {
+          type:"num",
+          text:"4) Con tus valores actuales, ¿cuál es el volumen por Simpson (m³)? (2 decimales)",
+          placeholder:"Ej.: 14900",
+          correctValue:Vs,
+          tol:0.02*Math.max(1, Math.abs(Vs)),
+          explain:`V_simp se calcula con (h/3)[Q0+4ΣQ_odd+2ΣQ_even+Qn]·3600. Simulación: V≈${fmt2(Vs)} m³.`
+        },
+        {
+          type:"mcq",
+          text:"5) Si los datos son suaves y el paso es uniforme, ¿qué método tiende a ser más preciso?",
+          options:[
+            "Trapecios, porque usa líneas rectas.",
+            "Simpson, porque aproxima con parábolas.",
+            "Ambos siempre dan exactamente lo mismo.",
+            "Ninguno sirve con datos."
+          ],
+          correct:1,
+          explain:"Simpson suele reducir el error cuando la curva es suficientemente suave."
+        }
+      ];
+    }
+  }
+];
+
+/* ======= Estado global (se registra para certificado) ======= */
+const state = {
+  studentName: "",
+  phase: "name", // name | context | quiz | certificate
+  ctxIndex: 0,
+  totalScore: 0,
+  perContextScore: Array(contexts.length).fill(0),
+  startTimes: {name: Date.now(), ctx: null, quiz: null},
+  durations: Array(contexts.length).fill({contextMs:0, quizMs:0}),
+  // snapshots de simulación por contexto (parámetros + outputs)
+  snapshots: Array(contexts.length).fill(null),
+  // respuestas por contexto
+  answers: Array(contexts.length).fill(null),
+  // resultados correctos por contexto (para certificado)
+  solutions: Array(contexts.length).fill(null)
+};
+
+/* ======= Render de controles y gráfica ======= */
+const chart = $("#chart");
+const ctx = chart.getContext("2d");
+
+function clearCanvas(){
+  ctx.clearRect(0,0,chart.width,chart.height);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,chart.width,chart.height);
+}
+
+function drawAxes({xmin,xmax,ymin,ymax,xLabel,yLabel}){
+  // margins
+  const M = {l:60, r:20, t:18, b:54};
+  const W = chart.width, H = chart.height;
+  const plotW = W - M.l - M.r;
+  const plotH = H - M.t - M.b;
+
+  // background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle = "#eef2f7";
+  ctx.lineWidth = 1;
+  const gridN = 6;
+  for(let i=0;i<=gridN;i++){
+    const x = M.l + (plotW*i/gridN);
+    ctx.beginPath(); ctx.moveTo(x,M.t); ctx.lineTo(x, M.t+plotH); ctx.stroke();
+    const y = M.t + (plotH*i/gridN);
+    ctx.beginPath(); ctx.moveTo(M.l,y); ctx.lineTo(M.l+plotW, y); ctx.stroke();
+  }
+
+  // axes box
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(M.l, M.t, plotW, plotH);
+
+  // labels
+  ctx.fillStyle = "#111827";
+  ctx.font = "700 13px ui-sans-serif, system-ui";
+  ctx.fillText(xLabel, M.l + plotW/2 - ctx.measureText(xLabel).width/2, H-18);
+
+  ctx.save();
+  ctx.translate(18, M.t + plotH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(yLabel, -ctx.measureText(yLabel).width/2, 0);
+  ctx.restore();
+
+  return {M, plotW, plotH, xmin,xmax,ymin,ymax};
+}
+
+function toXY(t, y, A){
+  const {M, plotW, plotH, xmin,xmax,ymin,ymax} = A;
+  const px = M.l + ( (t - xmin) / (xmax - xmin) ) * plotW;
+  const py = M.t + (1 - ( (y - ymin) / (ymax - ymin) )) * plotH;
+  return {x:px, y:py};
+}
+
+function plotLineSeries(xs, ys, A){
+  ctx.strokeStyle = "#0ea5e9";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for(let i=0;i<xs.length;i++){
+    const P = toXY(xs[i], ys[i], A);
+    if(i===0) ctx.moveTo(P.x, P.y);
+    else ctx.lineTo(P.x, P.y);
+  }
+  ctx.stroke();
+}
+
+function fillUnderCurve(xs, ys, A){
+  ctx.fillStyle = "rgba(34,197,94,.10)";
+  ctx.beginPath();
+  const P0 = toXY(xs[0], 0, A);
+  ctx.moveTo(P0.x, P0.y);
+  for(let i=0;i<xs.length;i++){
+    const P = toXY(xs[i], ys[i], A);
+    ctx.lineTo(P.x, P.y);
+  }
+  const Pn = toXY(xs[xs.length-1], 0, A);
+  ctx.lineTo(Pn.x, Pn.y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMarker(x, y, label){
+  ctx.fillStyle = "#111827";
+  ctx.beginPath(); ctx.arc(x,y,4.2,0,Math.PI*2); ctx.fill();
+  ctx.font = "700 12px ui-monospace, Menlo, monospace";
+  ctx.fillText(label, x+8, y-8);
+}
+
+/* ======= Lógica de simulación ======= */
+let currentParams = {};
+let currentDerived = {};
+
+function buildControls(sim){
+  const container = $("#simControls");
+  container.innerHTML = "";
+
+  currentParams = {};
+  sim.params.forEach(p => currentParams[p.key] = p.value);
+
+  sim.params.forEach(p => {
+    const el = document.createElement("div");
+    el.className = "control";
+    const left = document.createElement("div");
+
+    const lab = document.createElement("div");
+    lab.className = "small muted";
+    lab.textContent = p.label;
+
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = p.min;
+    range.max = p.max;
+    range.step = p.step;
+    range.value = p.value;
+
+    const val = document.createElement("div");
+    val.className = "val";
+    val.textContent = String(p.value);
+
+    range.addEventListener("input", () => {
+      const v = parseFloat(range.value);
+      currentParams[p.key] = v;
+      val.textContent = String(v);
+      renderSimulation(); // update chart + outputs
+    });
+
+    left.appendChild(lab);
+    left.appendChild(range);
+    el.appendChild(left);
+    el.appendChild(val);
+    container.appendChild(el);
+  });
+}
+
+function renderSimulation(){
+  const c = contexts[state.ctxIndex];
+  const sim = c.sim;
+
+  // compute outputs
+  const outs = sim.outputs(currentParams);
+  // store derived for quiz
+  currentDerived = outs.derived || {};
+  // We'll attach standard derived fields for certificate (clean)
+  // We ensure consistent keys:
+  // C1: D,V ; C2: M,tPeak ; C3: E,Pavg ; C4: J,A,B ; C5: Vt,Vs
+  // We'll compute directly from displayed outputs below too, to avoid mismatch.
+
+  // draw chart
+  clearCanvas();
+
+  // Build series
+  let xs = [], ys = [];
+  const xMin = sim.domain.min, xMax = sim.domain.max;
+  const N = 240;
+
+  let yMin = Infinity, yMax = -Infinity;
+
+  if(sim.data){
+    // data series (x = index)
+    const data = sim.data.map((v)=> currentParams.scale*v + currentParams.bias);
+    for(let i=0;i<data.length;i++){
+      xs.push(i);
+      ys.push(data[i]);
+      yMin = Math.min(yMin, data[i]);
+      yMax = Math.max(yMax, data[i]);
+    }
+    // extend domain from 0..12
+  } else {
+    for(let i=0;i<=N;i++){
+      const t = xMin + (xMax-xMin)*i/N;
+      const y = sim.f(t, currentParams);
+      xs.push(t); ys.push(y);
+      yMin = Math.min(yMin, y);
+      yMax = Math.max(yMax, y);
+    }
+  }
+
+  // Add headroom
+  const pad = 0.12*(yMax - yMin || 1);
+  yMin = Math.min(0, yMin - pad);
+  yMax = yMax + pad;
+
+  const A = drawAxes({
+    xmin: sim.data ? 0 : xMin,
+    xmax: sim.data ? (sim.data.length-1) : xMax,
+    ymin: yMin,
+    ymax: yMax,
+    xLabel: sim.xLabel,
+    yLabel: sim.yLabel
+  });
+
+  // fill under curve for continuous functions (not for data? we can still fill)
+  fillUnderCurve(xs, ys, A);
+  plotLineSeries(xs, ys, A);
+
+  // marker at upper bound T or L for some contexts
+  if(c.id==="C1"){
+    const T = currentParams.T;
+    const yT = sim.f(T, currentParams);
+    const P = toXY(T, yT, A);
+    drawMarker(P.x, P.y, "T");
+  }
+  if(c.id==="C2"){
+    const T = currentParams.T;
+    const yT = sim.f(T, currentParams);
+    const P = toXY(T, yT, A);
+    drawMarker(P.x, P.y, "T");
+    const tPeak = 1/currentParams.k;
+    if(tPeak >= 0 && tPeak <= sim.domain.max){
+      const yP = sim.f(tPeak, currentParams);
+      const PP = toXY(tPeak, yP, A);
+      drawMarker(PP.x, PP.y, "t*");
+    }
+  }
+  if(c.id==="C3"){
+    const T = currentParams.T;
+    const yT = sim.f(T, currentParams);
+    const P = toXY(T, yT, A);
+    drawMarker(P.x, P.y, "T");
+  }
+  if(c.id==="C4"){
+    const L = currentParams.L;
+    const yL = sim.f(L, currentParams);
+    const P = toXY(L, yL, A);
+    drawMarker(P.x, P.y, "L");
+  }
+
+  // outputs (display)
+  $("#out1Label").textContent = outs.out1Label;
+  $("#out1Val").textContent = fmt2(outs.out1Val);
+  $("#out1Note").textContent = outs.out1Note;
+
+  $("#out2Label").textContent = outs.out2Label;
+  $("#out2Val").textContent = fmt2(outs.out2Val);
+  $("#out2Note").textContent = outs.out2Note;
+
+  // compute derived keys for quiz & certificate in a consistent way
+  const derived = {};
+  if(c.id==="C1"){
+    derived.D = outs.out1Val; derived.V = outs.out2Val;
+  } else if(c.id==="C2"){
+    derived.M = outs.out1Val;
+    // tPeak and qPeak note in out2Note: parse? better compute here:
+    derived.tPeak = 1/currentParams.k;
+    derived.qPeak = outs.out2Val;
+  } else if(c.id==="C3"){
+    derived.E = outs.out1Val;
+    derived.Pavg = outs.out2Val;
+  } else if(c.id==="C4"){
+    derived.J = outs.out1Val;
+    // compute A,B for certificate (repeat calculations)
+    const m=currentParams.m, n=currentParams.n, Pp=currentParams.p, Qq=currentParams.q;
+    const Acoef = (n - m*Pp)/(Qq - Pp);
+    const Bcoef = m - Acoef;
+    derived.A = Acoef; derived.B = Bcoef;
+  } else if(c.id==="C5"){
+    derived.Vt = outs.out1Val;
+    derived.Vs = outs.out2Val;
+  }
+  currentDerived = derived;
+}
+
+/* ======= Render del contexto (pantalla completa) ======= */
+function renderContext(){
+  const c = contexts[state.ctxIndex];
+
+  $("#ctxBadge").textContent = `📘 Contexto ${state.ctxIndex+1}/5`;
+  $("#ctxTitle").textContent = c.title;
+  $("#ctxSubtitle").textContent = c.subtitle;
+  $("#ctxMethod").textContent = c.method;
+  $("#ctxUnits").textContent = c.units;
+
+  $("#ctxStory").innerHTML = c.story;
+  $("#ctxMeaning").innerHTML = c.meaning;
+  $("#ctxProcedure").innerHTML = c.procedure;
+
+  $("#simHint").textContent = "Mueve los controles. Observa la gráfica, magnitudes y unidades. Luego responde las 5 preguntas.";
+  buildControls(c.sim);
+  renderSimulation();
+
+  state.startTimes.ctx = Date.now();
+  state.phase = "context";
+  updateTopBar();
+  setScreen("#screen-context");
+}
+
+/* ======= Render de preguntas (5) ======= */
+function renderQuiz(){
+  const c = contexts[state.ctxIndex];
+
+  // store duration of context reading (ms)
+  const ctxMs = Date.now() - state.startTimes.ctx;
+  const old = state.durations[state.ctxIndex];
+  state.durations[state.ctxIndex] = {contextMs: ctxMs, quizMs: old.quizMs || 0};
+
+  $("#quizBadge").textContent = `🧠 Preguntas — Contexto ${state.ctxIndex+1}/5`;
+  $("#quizTitle").textContent = c.title;
+
+  $("#ctxScore").textContent = "0";
+  $("#quizAfter").style.display = "none";
+  $("#quizFeedback").innerHTML = "";
+
+  // Build questions based on current parameters (dynamic)
+  const questions = c.quiz(currentParams, currentDerived);
+  // store correct solutions for certificate
+  state.solutions[state.ctxIndex] = questions.map(q => {
+    if(q.type==="mcq") return {type:"mcq", correctIndex:q.correct, options:q.options, explain:q.explain, text:q.text};
+    return {type:"num", correctValue:q.correctValue, tol:q.tol, explain:q.explain, text:q.text};
+  });
+
+  const container = $("#quizContainer");
+  container.innerHTML = "";
+
+  questions.forEach((q, i) => {
+    const box = document.createElement("div");
+    box.className = "qa";
+    box.dataset.qi = i;
+
+    const title = document.createElement("div");
+    title.className = "qtitle";
+    title.textContent = q.text;
+    box.appendChild(title);
+
+    if(q.type==="mcq"){
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach((op, j) => {
+        const lab = document.createElement("label");
+        lab.className = "opt";
+        lab.innerHTML = `<input type="radio" name="q_${i}" value="${j}"/><div>${op}</div>`;
+        opts.appendChild(lab);
+      });
+      box.appendChild(opts);
+    } else if(q.type==="num"){
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.step = "any";
+      inp.placeholder = q.placeholder || "";
+      inp.id = `q_${i}_num`;
+      box.appendChild(inp);
+      const small = document.createElement("div");
+      small.className = "small muted";
+      small.style.marginTop = "8px";
+      small.textContent = "Sugerencia: redondea a 2 decimales, pero el sistema acepta una tolerancia razonable.";
+      box.appendChild(small);
+    }
+
+    container.appendChild(box);
+  });
+
+  // set phase
+  state.startTimes.quiz = Date.now();
+  state.phase = "quiz";
+  updateTopBar();
+  setScreen("#screen-quiz");
+}
+
+/* ======= Evaluación de respuestas ======= */
+function gradeQuiz(){
+  const c = contexts[state.ctxIndex];
+  const questions = c.quiz(currentParams, currentDerived);
+
+  // Collect answers and score
+  const answers = [];
+  const perQ = [];
+  let score = 0;
+
+  for(let i=0;i<questions.length;i++){
+    const q = questions[i];
+    if(q.type==="mcq"){
+      const chosen = document.querySelector(`input[name="q_${i}"]:checked`);
+      const val = chosen ? parseInt(chosen.value,10) : null;
+      answers.push(val);
+      const ok = (val !== null && val === q.correct);
+      perQ.push({ok, expected:q.correct, got:val, explain:q.explain});
+      if(ok) score += 2;
+    } else {
+      const inp = document.getElementById(`q_${i}_num`);
+      const got = inp && inp.value !== "" ? parseFloat(inp.value) : null;
+      answers.push(got);
+      const exp = q.correctValue;
+      const tol = q.tol ?? 0.05*Math.max(1, Math.abs(exp));
+      const ok = (got !== null && Number.isFinite(got) && Math.abs(got - exp) <= tol);
+      perQ.push({ok, expected:exp, got, tol, explain:q.explain});
+      if(ok) score += 2;
+    }
+  }
+
+  // store durations for quiz
+  const quizMs = Date.now() - state.startTimes.quiz;
+  const old = state.durations[state.ctxIndex];
+  state.durations[state.ctxIndex] = {contextMs: old.contextMs || 0, quizMs};
+
+  // store snapshot (params and derived outputs used)
+  state.snapshots[state.ctxIndex] = {
+    params: {...currentParams},
+    derived: {...currentDerived},
+    out1: {label: $("#out1Label").textContent, val: $("#out1Val").textContent, note: $("#out1Note").textContent},
+    out2: {label: $("#out2Label").textContent, val: $("#out2Val").textContent, note: $("#out2Note").textContent}
+  };
+
+  // store answers
+  state.answers[state.ctxIndex] = {answers, perQ};
+
+  // set scores
+  state.perContextScore[state.ctxIndex] = score;
+  state.totalScore = state.perContextScore.reduce((a,b)=>a+b,0);
+
+  $("#ctxScore").textContent = String(score);
+
+  // build feedback UI
+  const fb = document.createElement("div");
+  fb.className = "grid";
+  fb.style.gap = "10px";
+
+  perQ.forEach((r, i) => {
+    const card = document.createElement("div");
+    card.className = "feedback " + (r.ok ? "ok" : "bad");
+    const qNo = i+1;
+    if(questions[i].type==="mcq"){
+      const gotText = (r.got === null ? "Sin respuesta" : `"${questions[i].options[r.got]}"`);
+      const expText = `"${questions[i].options[r.expected]}"`;
+      card.innerHTML = `<b>Pregunta ${qNo}:</b> ${r.ok ? "✅ Correcto" : "❌ Por mejorar"}<br/>
+        <span class="small">Tu respuesta: ${gotText}</span><br/>
+        <span class="small">Esperada: ${expText}</span><br/>
+        <span class="small">${r.explain}</span>`;
+    } else {
+      const gotText = (r.got === null ? "Sin respuesta" : fmt2(r.got));
+      card.innerHTML = `<b>Pregunta ${qNo}:</b> ${r.ok ? "✅ Correcto" : "❌ Por mejorar"}<br/>
+        <span class="small">Tu respuesta: ${gotText}</span><br/>
+        <span class="small">Esperada: ${fmt2(r.expected)} (tolerancia ±${fmt2(r.tol || 0)})</span><br/>
+        <span class="small">${r.explain}</span>`;
+    }
+    fb.appendChild(card);
+  });
+
+  $("#quizFeedback").innerHTML = "";
+  $("#quizFeedback").appendChild(fb);
+  $("#quizAfter").style.display = "block";
+
+  updateTopBar();
+}
+
+/* ======= Certificado ======= */
+function buildCertificate(){
+  state.phase = "certificate";
+  updateTopBar();
+
+  $("#certName").textContent = state.studentName || "—";
+  $("#certMeta").textContent = `Fecha/hora: ${nowISO()} · Puntaje total: ${state.totalScore}/50`;
+  $("#certScore").textContent = `${state.totalScore}/50`;
+
+  // simple scale note
+  let note = "Evidencia de aprendizaje: lectura de contextos + simulaciones + resolución evaluativa.";
+  if(state.totalScore >= 45) note = "Desempeño sobresaliente: excelente dominio conceptual y procedimental.";
+  else if(state.totalScore >= 35) note = "Desempeño alto: buen dominio con oportunidades puntuales de mejora.";
+  else if(state.totalScore >= 25) note = "Desempeño básico: requiere fortalecer selección de métodos y verificación.";
+  else note = "Desempeño inicial: se recomienda repaso guiado y ejercicios correctivos.";
+  $("#certScoreNote").textContent = note;
+
+  // Summary table
+  const summaryRows = contexts.map((c, i) => {
+    const d = state.durations[i];
+    const snap = state.snapshots[i];
+    const ctxMin = (d.contextMs/60000).toFixed(1);
+    const quizMin = (d.quizMs/60000).toFixed(1);
+    const out1 = snap ? `${snap.out1.label}: ${snap.out1.val}` : "—";
+    const out2 = snap ? `${snap.out2.label}: ${snap.out2.val}` : "—";
+    return `
+      <tr>
+        <td><b>${i+1}. ${c.method}</b><br><span class="small muted">${c.title}</span></td>
+        <td><b>${state.perContextScore[i]}/10</b><br><span class="small muted">Total: ${ctxMin} min (contexto) + ${quizMin} min (quiz)</span></td>
+        <td class="small">${out1}<br>${out2}</td>
+      </tr>
+    `;
+  }).join("");
+
+  $("#certSummary").innerHTML = `
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Contexto y método</th>
+          <th>Puntaje y tiempos</th>
+          <th>Resultados de simulación</th>
+        </tr>
+      </thead>
+      <tbody>${summaryRows}</tbody>
+    </table>
+  `;
+
+  // Detailed answers per context
+  let detailsHTML = "";
+  contexts.forEach((c, i) => {
+    const snap = state.snapshots[i];
+    const ans = state.answers[i];
+    const sol = state.solutions[i];
+    if(!snap || !ans || !sol){
+      detailsHTML += `<div class="card soft"><b>Contexto ${i+1}:</b> Sin datos.</div>`;
+      return;
+    }
+
+    const paramsList = Object.entries(snap.params).map(([k,v]) => `<span class="chip"><b class="mono">${k}</b> = <span class="mono">${v}</span></span>`).join(" ");
+
+    const qRows = sol.map((q, qi) => {
+      const a = ans.answers[qi];
+      const ok = ans.perQ[qi].ok;
+      let aText="—", expText="—";
+      if(q.type==="mcq"){
+        aText = (a===null ? "Sin respuesta" : q.options[a]);
+        expText = q.options[q.correctIndex];
+      } else {
+        aText = (a===null ? "Sin respuesta" : fmt2(a));
+        expText = fmt2(q.correctValue);
+      }
+      return `
+        <tr>
+          <td class="small"><b>P${qi+1}.</b> ${q.text}</td>
+          <td class="small">${ok ? "✅" : "❌"} ${aText}</td>
+          <td class="small">${expText}</td>
+        </tr>
+      `;
+    }).join("");
+
+    detailsHTML += `
+      <div class="card soft" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <b>Contexto ${i+1} — ${c.method}</b><br>
+            <span class="small muted">${c.title}</span>
+          </div>
+          <div class="chip">Puntaje: <b>${state.perContextScore[i]}/10</b></div>
+        </div>
+        <div style="margin-top:10px" class="small muted"><b>Parámetros usados en la simulación:</b></div>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap">${paramsList}</div>
+
+        <div class="rule"></div>
+        <div class="small"><b>Resultados principales:</b> ${snap.out1.label} = <span class="mono">${snap.out1.val}</span> · ${snap.out2.label} = <span class="mono">${snap.out2.val}</span></div>
+        <div class="small muted" style="margin-top:6px"><b>Notas:</b> ${snap.out1.note} · ${snap.out2.note}</div>
+
+        <div class="rule"></div>
+        <table class="table">
+          <thead>
+            <tr><th>Pregunta</th><th>Respuesta del estudiante</th><th>Respuesta esperada</th></tr>
+          </thead>
+          <tbody>${qRows}</tbody>
+        </table>
+      </div>
+    `;
+  });
+
+  $("#certDetails").innerHTML = detailsHTML;
+
+  setScreen("#screen-certificate");
+}
+
+/* ======= Print / HTML certificate ======= */
+function printCertificate(){
+  // Print current page (CSS @media print shows only certificate)
+  window.print();
+}
+
+/* ======= Eventos ======= */
+$("#btnSaveName").addEventListener("click", () => {
+  const name = $("#studentName").value.trim();
+  if(name.length < 5){
+    alert("Por favor escribe tu nombre completo (mínimo 5 caracteres).");
+    return;
+  }
+  state.studentName = name;
+  state.phase = "context";
+  state.ctxIndex = 0;
+  updateTopBar();
+  renderContext();
+});
+
+$("#btnGoQuiz").addEventListener("click", () => {
+  renderQuiz();
+});
+
+$("#btnSubmitQuiz").addEventListener("click", () => {
+  gradeQuiz();
+});
+
+$("#btnNext").addEventListener("click", () => {
+  // next context or certificate
+  if(state.ctxIndex < contexts.length - 1){
+    state.ctxIndex += 1;
+    renderContext();
+  } else {
+    buildCertificate();
+  }
+});
+$("#btnPrint").addEventListener("click", printCertificate);
+
+$("#btnRestart").addEventListener("click", () => {
+  if(!confirm("¿Reiniciar la actividad? Se perderán los datos en esta sesión.")) return;
+  location.reload();
+});
+
+/* ======= Init ======= */
+updateTopBar();
+</script>
+</body>
+</html>
